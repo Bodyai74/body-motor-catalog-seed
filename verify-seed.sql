@@ -1,0 +1,135 @@
+-- =============================================================================
+-- Body Motor — التحقق بعد تحميل داتا الماركات والموديلات
+-- الملف ده للقراءة بس: مفيش أي إدخال أو تعديل على الداتا.
+-- شغّله بعد body-motor-catalog-seed-2026-12-18.sql عشان تتأكد إن كل حاجة نزلت.
+-- =============================================================================
+
+-- 1) الأعداد النهائية (المتوقع: 143 ماركة و1118 موديل لو الداتا كانت 88/578)
+select
+  (select count(*) from public.brands) as brands_count,
+  (select count(*) from public.models) as models_count;
+
+-- 2) كل ماركة في ملف التحميل لازم تكون موجودة. النتيجة المفروضة: صفر صفوف.
+with expected(name) as (values
+    ('Abarth'),
+    ('Arcfox'),
+    ('BAW'),
+    ('Borgward'),
+    ('Brilliance'),
+    ('Buick'),
+    ('Chana'),
+    ('Changhe'),
+    ('Daewoo'),
+    ('Daihatsu'),
+    ('Datsun'),
+    ('Domy'),
+    ('El Nasr'),
+    ('Emgrand'),
+    ('Faw'),
+    ('Foton'),
+    ('Great Wall'),
+    ('Hafei'),
+    ('Haima'),
+    ('Hawtai'),
+    ('Hummer'),
+    ('Isuzu'),
+    ('JMC'),
+    ('Jonway'),
+    ('Karry'),
+    ('Kenbo'),
+    ('KYC'),
+    ('Lada'),
+    ('Lancia'),
+    ('Landwind'),
+    ('Lifan'),
+    ('Lotus'),
+    ('M-Hero'),
+    ('Mahindra'),
+    ('Maxus'),
+    ('Mercury'),
+    ('Pontiac'),
+    ('Rehigh'),
+    ('Rely'),
+    ('Riddara'),
+    ('Saipa'),
+    ('Sandstorm'),
+    ('Scion'),
+    ('Senova'),
+    ('Shineray'),
+    ('Sokon'),
+    ('Speranza'),
+    ('SsangYong'),
+    ('Subaru'),
+    ('SWM'),
+    ('Venucia'),
+    ('VGV'),
+    ('Weltmeister'),
+    ('Wingamm'),
+    ('Zotye')
+)
+select e.name as brand_missing_from_db
+from expected e
+where not exists (select 1 from public.brands b where b.name = e.name);
+
+-- 3) كل ماركة من الـ55 لازم يكون عندها موديل واحد على الأقل. النتيجة المفروضة: صفر صفوف.
+with expected(name) as (values
+    ('Abarth'),
+    ('Arcfox'),
+    ('BAW'),
+    ('Borgward'),
+    ('Brilliance'),
+    ('Buick'),
+    ('Chana'),
+    ('Changhe'),
+    ('Daewoo'),
+    ('Daihatsu'),
+    ('Datsun'),
+    ('Domy'),
+    ('El Nasr'),
+    ('Emgrand'),
+    ('Faw'),
+    ('Foton'),
+    ('Great Wall'),
+    ('Hafei'),
+    ('Haima'),
+    ('Hawtai'),
+    ('Hummer'),
+    ('Isuzu'),
+    ('JMC'),
+    ('Jonway'),
+    ('Karry'),
+    ('Kenbo'),
+    ('KYC'),
+    ('Lada'),
+    ('Lancia'),
+    ('Landwind'),
+    ('Lifan'),
+    ('Lotus'),
+    ('M-Hero'),
+    ('Mahindra'),
+    ('Maxus'),
+    ('Mercury'),
+    ('Pontiac'),
+    ('Rehigh'),
+    ('Rely'),
+    ('Riddara'),
+    ('Saipa'),
+    ('Sandstorm'),
+    ('Scion'),
+    ('Senova'),
+    ('Shineray'),
+    ('Sokon'),
+    ('Speranza'),
+    ('SsangYong'),
+    ('Subaru'),
+    ('SWM'),
+    ('Venucia'),
+    ('VGV'),
+    ('Weltmeister'),
+    ('Wingamm'),
+    ('Zotye')
+)
+select b.name as brand_without_models
+from expected e
+join public.brands b on b.name = e.name
+where not exists (select 1 from public.models m where m.brand_id = b.id);
